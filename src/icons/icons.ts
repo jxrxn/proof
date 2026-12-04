@@ -7,8 +7,8 @@ export const SITE_URL = 'https://jxrxn.github.io/proof/';
 export const APP_NAME = 'Proof – Bitcoin Timestamp';
 export const APP_SHORT_NAME = 'Proof';
 export const APP_DESCRIPTION =
-  'Timestamp text or a file against the Bitcoin blockchain. The SHA-256 hash ' +
-  'is created on your device and only that hash is submitted to OpenTimestamps.';
+  'Timestamp text or a file against the Bitcoin blockchain. Your content stays on your device. ' +
+  'OpenTimestamps sends a randomized fingerprint to its timestamp servers to create the proof.';
 
 // Bakgrunds- och temafärg speglar --bg i src/style.css.
 export const THEME_COLOR = '#0d0d10';

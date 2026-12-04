@@ -26,7 +26,7 @@
         <button class="tab active" type="button" aria-pressed="true" data-tab="file">File</button>
         <button class="tab" type="button" aria-pressed="false" data-tab="text">Text</button>
       </div>
-      <div class="helper-text">Create a timestamp proof from a file or a short piece of text. Your content never leaves your device – only its SHA-256 hash is submitted to OpenTimestamps.</div>
+      <div class="helper-text">Create a timestamp proof from a file or a short piece of text. Your file or text stays on your device. To create the proof, OpenTimestamps sends a randomized fingerprint derived from it to its timestamp servers.</div>
       <div class="mode-note hidden" id="package-capability-copy"></div>
 
       <div id="file-panel">
@@ -143,11 +143,11 @@
       <button class="secondary new-proof-btn" id="new-proof">Create New Proof</button>
       <details>
         <summary>What is this proof, and what happens next?</summary>
-        <p><strong>1. Hash created locally.</strong> A SHA-256 fingerprint of your file or text was computed on your device. The original was never uploaded.</p>
-        <p><strong>2. Hash submitted to OpenTimestamps.</strong> Only the hash was sent. In return you received an <code>.ots</code> file – your <em>initial proof</em>. It does not yet contain Bitcoin verification data.</p>
-        <p><strong>3. Bitcoin anchoring.</strong> OpenTimestamps combines many submitted hashes into a shared cryptographic commitment, which is anchored to the Bitcoin blockchain. Your <code>.ots</code> file contains the cryptographic path needed to prove that your hash was included in that commitment.</p>
+        <p><strong>1. Hash created locally.</strong> Proof calculated the SHA-256 hash of your file or text on your device.</p>
+        <p><strong>2. Randomized fingerprint sent.</strong> OpenTimestamps added a random value to your hash, hashed it again, and sent the result to its timestamp servers. You received an <code>.ots</code> file – your <em>initial proof</em>. It does not yet contain Bitcoin verification data.</p>
+        <p><strong>3. Bitcoin anchoring.</strong> OpenTimestamps combines many randomized fingerprints into a shared cryptographic commitment, which is anchored to the Bitcoin blockchain. Your <code>.ots</code> file contains the cryptographic path needed to prove that your hash was included in that commitment.</p>
         <p><strong>4. OpenTimestamps proof.</strong> Once the commitment has been anchored, the initial proof can be completed with the Bitcoin verification data, turning it into a full <em>OpenTimestamps proof</em>. Anyone can then verify it against the Bitcoin blockchain without trusting you, me, or OpenTimestamps. You do not need this app to verify it.</p>
-        <p>The proof file (.ots) contains only the hash and can be shared freely. The proof package (.zip) also contains a copy of your original file.</p>
+        <p>The .ots file contains your hash but no original content. Someone with the proof can use the hash to check guesses about predictable content, such as a short sensitive message. The ZIP package contains a copy of the original.</p>
         <p>To check the proof, use the Verify panel, run <code>ots verify -f ORIGINAL_FILE PROOF.ots</code>, or visit <a href="https://opentimestamps.org" target="_blank" rel="noopener noreferrer">opentimestamps.org</a>.</p>
       </details>
     </div>
@@ -190,8 +190,8 @@
   <details class="footer-info">
     <summary aria-label="About Proof"><span class="info-badge" aria-hidden="true">i</span></summary>
     <div class="footer-panel">
-      <p>Proof creates a SHA-256 hash of your text or file on your device. Only this hash is submitted to OpenTimestamps – your original content is never sent.</p>
-      <p>OpenTimestamps combines submitted hashes into shared cryptographic commitments that are later anchored to the Bitcoin blockchain. Your .ots file contains the information needed to connect your hash to that proof.</p>
+      <p>Proof hashes your text or file on your device. When you create a proof, OpenTimestamps sends a randomized fingerprint to its timestamp servers. Your original content and its SHA-256 hash stay on your device.</p>
+      <p>OpenTimestamps combines randomized fingerprints into shared cryptographic commitments that are later anchored to the Bitcoin blockchain. Your .ots file contains the information needed to connect your hash to that proof.</p>
       <p>Keep the original file or text together with its .ots proof. Once anchored, the proof can be independently verified at any later time. You do not need Proof to verify it – .ots is an open OpenTimestamps format that can be verified with compatible software.</p>
       <p>Proof is free to use. OpenTimestamps is an open protocol and its public calendar servers are free to use. Learn more at <a href="https://opentimestamps.org/" target="_blank" rel="noopener noreferrer">opentimestamps.org</a>.</p>
     </div>

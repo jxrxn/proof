@@ -3,11 +3,11 @@
 **[Öppna Proof](https://jxrxn.github.io/proof/)**
 
 Tidsstämpla text eller filer via [OpenTimestamps](https://opentimestamps.org/).
-Appen beräknar filens SHA-256-hash lokalt i webbläsaren. OpenTimestamps-klienten
-omvandlar sedan hashvärdet till en maskerad commitment som skickas till
-kalenderservrarna och senare förankras tillsammans med många andra commitments
-i Bitcoin. Originalfilen och dess direkta SHA-256-hash lämnar aldrig
-webbläsaren.
+Appen beräknar innehållets SHA-256-hash lokalt och lämnar den till
+OpenTimestamps-biblioteket i webbläsaren. När ett bevis skapas lägger
+biblioteket till 16 slumpbyte efter hashen och beräknar SHA-256 igen.
+Kalenderservrarna får det maskerade värdet. Originalinnehållet och dess
+omaskerade hash stannar i webbläsaren när beviset skapas.
 
 ## v0.2-beta i korthet
 
@@ -16,8 +16,8 @@ webbläsaren.
   chunkad SHA-256-hashning.
 - **Sekundärt flöde:** proof package (`.zip`) är valfritt, begränsat och
   capability-aware.
-- **Integritet:** OpenTimestamps får bara 32-byte SHA-256-digesten, aldrig
-  originalfilens bytes eller filnamn.
+- **Integritet:** Vid skapande får kalenderservrarna ett maskerat värde som
+  härleds från den lokalt beräknade SHA-256-hashen.
 - **Distribution:** bygget producerar en enda självbärande `dist/index.html`
   som fungerar från `file://`.
 
@@ -65,7 +65,9 @@ Det är den distributionsform appen är avsedd för.
 Det här är standardflödet.
 
 - `.ots`-filen innehåller **inte** originalfilen.
-- `.ots`-filen innehåller ett OpenTimestamps-bevis för filens SHA-256-digest.
+- `.ots`-filen innehåller originalets SHA-256-hash och ett OpenTimestamps-bevis.
+  Den som får filen kan jämföra hashen med gissningar om förutsägbart innehåll,
+  till exempel en kort känslig text.
 - Stora filer stöds här, eftersom originalfilen hashas lokalt i chunks i
   stället för att läsas in helt i minnet på en gång.
 
@@ -104,20 +106,16 @@ Det här är ett sekundärt verify-flöde.
 
 ## Integritet och nätverk
 
-### Vad som aldrig skickas till OpenTimestamps
+### När ett bevis skapas
 
-- originalfilens bytes
-- originalfilens filnamn
-- ZIP-paketets innehåll
-
-### Vad som skickas
-
-- en SHA-256-digest på 32 byte
+- Originalinnehållet, filnamnet, ZIP-paketets innehåll och den omaskerade
+  SHA-256-hashen stannar i webbläsaren.
+- Kalenderproberna skickar 32 slumpbyte utan koppling till innehållet.
+- Själva tidsstämplingen skickar det maskerade 32-byte-värdet till kalendrarnas
+  `/digest`-endpoints.
 
 ### Externa nätverksanrop
 
-- Vid skapande skickas digesten till svarande OpenTimestamps-kalendrar via
-  deras `/digest`-endpoints.
 - Vid verifiering/upgrade kan OpenTimestamps-biblioteket kontakta kalendrar för
   att hämta ny verification data.
 - Vid full verifiering kontaktar OpenTimestamps även sin Bitcoin-header-källa
@@ -165,8 +163,8 @@ Det här är ett sekundärt verify-flöde.
 
 ## Tekniska noteringar
 
-- `detachedFromHashHex()` i `src/lib/ots.ts` är den viktiga digest-only-boundaryn
-  mot OpenTimestamps.
+- `detachedFromHashHex()` i `src/lib/ots.ts` lämnar den lokalt beräknade SHA-256-hashen
+  till OpenTimestamps-biblioteket i webbläsaren.
 - Den vendrade OTS-bundlen är 1,5 MB, varav merparten är `bitcore-lib` med
   beroenden. Det finns där för OTS lokala Bitcoin-node-väg (`bitcoin.js`,
   RPC mot `bitcoin.conf`), som är oåtkomlig i en webbläsare – vi går alltid

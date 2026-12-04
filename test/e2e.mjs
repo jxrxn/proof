@@ -93,8 +93,9 @@ try {
     primaryModeNote: document.querySelector('#vseparate-panel .mode-note')?.textContent || '',
     zipModeNote: document.querySelector('#vzip-panel .mode-note')?.textContent || '',
   }));
-  check(squish(initialCopy.createHelper).includes('only its SHA-256 hash is submitted to OpenTimestamps'),
-        'create copy states that only the hash is submitted');
+  check(squish(initialCopy.createHelper).includes('Your file or text stays on your device.')
+        && squish(initialCopy.createHelper).includes('OpenTimestamps sends a randomized fingerprint derived from it to its timestamp servers.'),
+        'create copy says the content stays local and servers receive a randomized fingerprint');
   check(squish(initialCopy.createCapability).includes('Optional: save a proof package (.zip)')
         && squish(initialCopy.createCapability).includes('limited to 100 MB'),
         'create copy presents proof packages as optional and limited');

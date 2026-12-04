@@ -255,10 +255,10 @@ export function initStamp(opts: { onInputActivity: () => void }): StampPanel {
       byId('result-size').textContent = 'Size: ' + formatBytes(size);
       byId('result-hash').textContent = hashHex;
       showResultContent();
-      status.set('hash', 'SHA-256 hash created locally. Your original file was not uploaded.', 'ok');
+      status.set('hash', 'SHA-256 hash created locally.', 'ok');
       operationUi.set({
         state: 'stamping',
-        message: 'Sending SHA-256 digest to OpenTimestamps…',
+        message: 'Requesting a timestamp with a randomized fingerprint…',
         progress: null,
         cancelVisible: false,
         cancelEnabled: false,
@@ -266,7 +266,7 @@ export function initStamp(opts: { onInputActivity: () => void }): StampPanel {
 
       const OTS = getOts();
 
-      status.set('ots', 'Sending SHA-256 digest to OpenTimestamps…', 'info');
+      status.set('ots', 'Requesting a timestamp with a randomized fingerprint…', 'info');
       // detachedFromHashHex tar bara digesten – filinnehållet lämnar aldrig appen.
       const detached = detachedFromHashHex(hashHex);
       const calendars = await reachableCalendars();
@@ -279,7 +279,7 @@ export function initStamp(opts: { onInputActivity: () => void }): StampPanel {
       );
       throwIfSignalAborted(opSignal);
       const otsBytes = detached.serializeToBytes();
-      status.set('ots', 'Hash submitted to OpenTimestamps. You now have an initial proof (.ots) – Bitcoin anchoring completes later.', 'ok');
+      status.set('ots', 'Randomized fingerprint sent to OpenTimestamps. Your initial proof (.ots) is ready. Bitcoin anchoring happens later.', 'ok');
 
       // Enhetlig namngivning: samma tidsstämpel i ZIP-paketet, i det initiala
       // beviset och (senare) i OpenTimestamps-beviset, så användaren direkt ser
@@ -324,10 +324,10 @@ Or verify online:
 How this proof works (4 stages):
 1. SHA-256 hash created locally - a SHA-256 fingerprint of your file was
    computed on your device. The original file was never uploaded.
-2. Hash submitted to OpenTimestamps - only the hash was sent. In return you got
-   this .ots file. Right now it is an INITIAL PROOF: it does not yet contain
-   Bitcoin verification data.
-3. Bitcoin anchoring - OpenTimestamps combines many submitted hashes into a
+2. Randomized fingerprint sent. OpenTimestamps added a random value to your
+   hash, hashed it again, and sent the result to its timestamp servers. This
+   initial .ots proof does not yet contain Bitcoin verification data.
+3. Bitcoin anchoring - OpenTimestamps combines many randomized fingerprints into a
    shared cryptographic commitment, and that commitment is anchored to the
    Bitcoin blockchain. Your individual hash is not written to Bitcoin on its
    own. This .ots file contains the cryptographic path needed to prove that
