@@ -30,11 +30,12 @@
       <div class="mode-note hidden" id="package-capability-copy"></div>
 
       <div id="file-panel">
-        <input type="file" id="file-input">
+        <input type="file" id="file-input" aria-describedby="original-zip-warning">
         <label for="file-input" class="drop" id="drop">
           <p id="drop-prompt"><strong>Click or drag a file here</strong></p>
           <p id="file-name">No file selected</p>
         </label>
+        <p class="share-warning hidden" id="original-zip-warning" role="status"><strong>Keep this exact ZIP file.</strong> Recreating the ZIP from the same files can change its bytes. If that happens, the new ZIP won’t verify with this timestamp. Keep the original ZIP and its .ots proof together.</p>
       </div>
       <div class="mode-note hidden" id="verify-package-capability-copy"></div>
 

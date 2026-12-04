@@ -32,6 +32,7 @@ export function initStamp(opts: { onInputActivity: () => void }): StampPanel {
   const textPanel       = byId('text-panel');
   const fileInput       = byId('file-input', HTMLInputElement);
   const fileNameEl      = byId('file-name');
+  const zipWarning      = byId('original-zip-warning');
   const drop            = byId('drop');
   const textInput       = byId('text-input', HTMLTextAreaElement);
   const generateBtn     = byId('generate', HTMLButtonElement);
@@ -104,6 +105,7 @@ export function initStamp(opts: { onInputActivity: () => void }): StampPanel {
   function resetStampInput() {
     selectedFile = null;
     fileNameEl.textContent = 'No file selected';
+    zipWarning.classList.add('hidden');
     dropPrompt.classList.remove('hidden');
     drop.classList.remove('has-file');
     textInput.value = '';
@@ -158,6 +160,12 @@ export function initStamp(opts: { onInputActivity: () => void }): StampPanel {
     currentHashAbort?.abort();
     selectedFile = f;
     fileNameEl.textContent = f ? f.name : 'No file selected';
+    const isZip = f !== null && (
+      f.name.toLowerCase().endsWith('.zip') ||
+      f.type === 'application/zip' ||
+      f.type === 'application/x-zip-compressed'
+    );
+    zipWarning.classList.toggle('hidden', !isZip);
     dropPrompt.classList.toggle('hidden', f !== null);
     drop.classList.toggle('has-file', f !== null);
     clearDownload();

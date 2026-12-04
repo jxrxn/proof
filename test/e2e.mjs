@@ -266,16 +266,21 @@ try {
     check(!verify.btnDisabled, 'verify button re-enabled for retry on pending');
   }
 
-  // ── Large file >100 MB → .ots still works, package is unavailable ──
+  // ── Large ZIP original >100 MB → warning before stamp, .ots still works ──
   await page.evaluate(() => {
     const chunks = Array.from({ length: 101 }, () => new Uint8Array(1024 * 1024));
-    const file = new File(chunks, 'large-over-limit.bin', { type: 'application/octet-stream' });
+    const file = new File(chunks, 'large-over-limit.ZIP', { type: 'application/octet-stream' });
     const dt = new DataTransfer();
     dt.items.add(file);
     const ev = new DragEvent('drop', { bubbles: true });
     Object.defineProperty(ev, 'dataTransfer', { value: dt });
     document.getElementById('drop').dispatchEvent(ev);
   });
+  check(await page.$eval('#original-zip-warning', el =>
+    !el.classList.contains('hidden') &&
+    el.textContent.includes('Keep this exact ZIP file.') &&
+    el.textContent.includes('Keep the original ZIP and its .ots proof together.')),
+  'Create warns about keeping the exact ZIP and its .ots before stamping an oversized ZIP');
   await page.click('#generate');
   await page.waitForFunction(
     () => (
@@ -294,7 +299,7 @@ try {
     noteHidden: document.getElementById('package-note').classList.contains('hidden'),
     noteText: document.getElementById('package-note').textContent,
   }));
-  check(/^proof_.*_initial\.ots$/.test(largeStamp.proofName), 'large file over 100 MB can still create an .ots proof');
+  check(/^proof_.*_initial\.ots$/.test(largeStamp.proofName), 'large ZIP over 100 MB can still create an .ots proof');
   check(largeStamp.packageHidden,
         'proof package is hidden or rejected clearly for large files');
 
@@ -308,6 +313,8 @@ try {
     Object.defineProperty(ev, 'dataTransfer', { value: dt });
     document.getElementById('drop').dispatchEvent(ev);
   });
+  check(await page.$eval('#original-zip-warning', el => el.classList.contains('hidden')),
+        'Create hides the ZIP warning when a regular file replaces the ZIP');
   await page.click('#generate');
   await page.waitForFunction(
     () => !document.getElementById('stamp-operation-cancel').classList.contains('hidden'),
