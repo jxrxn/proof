@@ -141,3 +141,12 @@ Inga.
 ## 10. Granskning kontra överensstämmelse
 
 Granskningen är ofullständig, och den är inte ett påstående om överensstämmelse med WCAG 2.2 AA eller med någon lag.
+
+## 11. Anteckningar efter granskningen (2026-12-05)
+
+Slutsatserna ovan är oförändrade. Anteckningarna rättar eller kompletterar dem.
+
+- **F9 rättas delvis.** Fyndet om `ws` (GHSA-37g9-w4hg-h9qr) står kvar: `npm audit` visar fortfarande `ws` 8.22.2 via `puppeteer-core` 25.16.0. Rekommendationen att tillämpa stashen är däremot fel. Stashen "Puppeteer 25 security update" höjer bara `puppeteer-core` till `^25.16.0`, och det har `main` haft sedan `fdf3813`. Att tillämpa stashen åtgärdar alltså inte `ws`. Stashen är överspelad och sparad som grenen `backup/stash-puppeteer-25`.
+- **Avsnitt 9 är inaktuellt.** Lokal `main` är avstämd mot `origin/main` utan omskriven historik. `754bb77` är återspelad som `57c5845`, och de 17 raderna i `SECURITY-MAINTENANCE-HANDOFF.md` är committade som `0326267`. Den tidigare lokala `main` finns kvar som grenen `backup/main-before-sync-2026-12-05`.
+- **F1 åtgärdad i `fff3786`** (inte publicerad): `stampDetached()` i `src/lib/ots.ts` kräver minst en attestering, annars visas ett fel och ingen nedladdning erbjuds. Regressionstestet `test/stampAttestation.test.ts` kör den vendrade bundlen utan nätverk.
+- **V6 utredd.** Ett bevis utan attestering (84 byte) kan inte läsas av den vendrade bundlen: `DetachedTimestampFile.deserialize()` kastar `TypeError: Cannot read properties of undefined (reading 'call')`. Verifieringen visar därför felstatus med texten "Could not parse the .ots file: Cannot read properties of undefined (reading 'call')". Den visar inte "pending" och inte ett lyckat resultat, men meddelandet förklarar inte att beviset aldrig skapades. Belägg: enhetstest i bundlen och läsning av `src/verify.ts` (rad 425–431). Inte prövat i webbläsare.
