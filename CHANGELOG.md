@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Proof visar nu ett fel och erbjuder ingen nedladdning när ingen
+  OpenTimestamps-kalender tar emot tidsstämpeln. Tidigare rapporterades
+  beviset som klart. Bevis som skapades när ingen kalender kunde nås
+  innehåller ingen tidsstämpel och går inte att verifiera. Skapa dem igen.
+
 ## v0.2-beta
 
 ### Added
