@@ -1,4 +1,4 @@
-import { hexToBytes } from './util';
+import { hexToBytes, withTimeout } from './util';
 
 // Den vendrade OpenTimestamps-bundlen injiceras som klassiskt <script> av
 // inlineOtsVendor-pluginen i vite.config.ts (se kommentaren där för varför den
@@ -21,6 +21,38 @@ export function detachedFromHashHex(hashHex: string): OtsDetachedTimestampFile {
   }
   const OTS = getOts();
   return OTS.DetachedTimestampFile.fromHash(new OTS.Ops.OpSHA256(), hexToBytes(hashHex));
+}
+
+export const STAMP_TIMEOUT_MESSAGE =
+  'OpenTimestamps calendar servers did not respond. Please try again in a little while.';
+
+export const NO_ATTESTATION_MESSAGE =
+  'No OpenTimestamps calendar server accepted the timestamp request, so no proof was created. ' +
+  'Check your internet connection and try again.';
+
+// Ett bevis utan attestering har ingen kalender som kan uppgradera det och
+// kan därför aldrig förankras i Bitcoin.
+export function hasAttestation(detached: OtsDetachedTimestampFile): boolean {
+  return detached.timestamp.allAttestations().size > 0;
+}
+
+// Stämplar och returnerar .ots-byten, men bara om minst en kalender tog emot
+// värdet. Bibliotekets stamp() löser sig även när ALLA kalendrar fallerar och
+// lämnar då ett bevis utan attestering (84 byte för en SHA-256-digest), som
+// aldrig kan uppgraderas eller verifieras. Det får inte se ut som ett lyckat
+// bevis, så det blir ett fel i stället.
+export async function stampDetached(
+  ots: OpenTimestampsApi,
+  detached: OtsDetachedTimestampFile,
+  calendars: string[],
+  signal?: AbortSignal,
+  timeoutMs = 30000,
+): Promise<Uint8Array> {
+  await withTimeout(ots.stamp(detached, { calendars }), timeoutMs, STAMP_TIMEOUT_MESSAGE, signal);
+  if (!hasAttestation(detached)) {
+    throw new Error(NO_ATTESTATION_MESSAGE);
+  }
+  return detached.serializeToBytes();
 }
 
 // Bibliotekets stamp() väntar på ALLA kalenderservrar utan timeout, så en enda

@@ -5,6 +5,8 @@ interface OtsOp {}
 
 interface OtsTimestamp {
   msg: Uint8Array;
+  // Alla attesteringar i trädet (väntande kalender- och Bitcoin-attesteringar).
+  allAttestations(): Map<unknown, unknown>;
 }
 
 interface OtsDetachedTimestampFile {

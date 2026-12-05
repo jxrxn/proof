@@ -5,9 +5,9 @@ import { hashBlobInWorker } from './lib/hashWorkerClient';
 import { detectPackageCapability } from './lib/packageCapability';
 import { buildProofZip } from './lib/proofPackage';
 import {
-  sha256Hex, formatBytes, formatTimestamp, errorMessage, hasExactTextInput, withTimeout,
+  sha256Hex, formatBytes, formatTimestamp, errorMessage, hasExactTextInput,
 } from './lib/util';
-import { getOts, reachableCalendars, detachedFromHashHex } from './lib/ots';
+import { getOts, reachableCalendars, detachedFromHashHex, stampDetached } from './lib/ots';
 import { throwIfSignalAborted } from './lib/hashShared';
 
 export interface StampPanel {
@@ -279,14 +279,10 @@ export function initStamp(opts: { onInputActivity: () => void }): StampPanel {
       const detached = detachedFromHashHex(hashHex);
       const calendars = await reachableCalendars();
       throwIfSignalAborted(opSignal);
-      await withTimeout(
-        OTS.stamp(detached, { calendars }),
-        30000,
-        'OpenTimestamps calendar servers did not respond. Please try again in a little while.',
-        opSignal,
-      );
+      // Kastar om ingen kalender tog emot värdet: då finns inget bevis att ge
+      // användaren, och catch-grenen visar felet utan nedladdning.
+      const otsBytes = await stampDetached(OTS, detached, calendars, opSignal);
       throwIfSignalAborted(opSignal);
-      const otsBytes = detached.serializeToBytes();
       status.set('ots', 'Randomized fingerprint sent to OpenTimestamps. Your initial proof (.ots) is ready. Bitcoin anchoring happens later.', 'ok');
 
       // Enhetlig namngivning: samma tidsstämpel i ZIP-paketet, i det initiala
