@@ -283,7 +283,7 @@ export function initStamp(opts: { onInputActivity: () => void }): StampPanel {
       // användaren, och catch-grenen visar felet utan nedladdning.
       const otsBytes = await stampDetached(OTS, detached, calendars, opSignal);
       throwIfSignalAborted(opSignal);
-      status.set('ots', 'Randomized fingerprint sent to OpenTimestamps. Your initial proof (.ots) is ready. Bitcoin anchoring happens later.', 'ok');
+      status.set('ots', 'A randomized fingerprint derived from your hash was sent to OpenTimestamps. Your initial proof (.ots) is ready. Bitcoin anchoring happens later.', 'ok');
 
       // Enhetlig namngivning: samma tidsstämpel i ZIP-paketet, i det initiala
       // beviset och (senare) i OpenTimestamps-beviset, så användaren direkt ser
@@ -411,6 +411,9 @@ How this proof works (4 stages):
       } else {
         clearDownload();
         console.error(err);
+        // Steg som pågick när felet kom ("Requesting a timestamp…") får inte
+        // stå kvar som om de fortfarande pågår. Avklarade steg står kvar.
+        status.removeKind('info');
         status.set('err', 'Error: ' + errorMessage(err), 'err');
         operationUi.set({
           state: 'error',

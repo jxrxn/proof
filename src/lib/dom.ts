@@ -31,6 +31,13 @@ export function createStatusList(listEl: HTMLElement, idPrefix: string) {
     remove(id: string): void {
       document.getElementById(idPrefix + id)?.remove();
     },
+    // Tar bort alla rader av ett slag, t.ex. 'info'-rader som beskriver steg
+    // som pågick när ett fel avbröt operationen.
+    removeKind(kind: StatusKind): void {
+      for (const el of Array.from(listEl.children)) {
+        if (el.classList.contains('status') && el.classList.contains(kind)) el.remove();
+      }
+    },
     clear(): void {
       listEl.innerHTML = '';
     },
