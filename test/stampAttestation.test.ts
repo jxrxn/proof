@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NO_ATTESTATION_MESSAGE, hasAttestation, stampDetached } from '../src/lib/ots';
+import { otsAttestationState } from '../src/lib/otsInspect';
 
 // Regressionstest för F1 i DESIGN_REVIEW.md: när ingen kalender nås får appen
 // inte lämna ut ett bevis.
@@ -113,6 +114,7 @@ describe('stampDetached when calendars fail', () => {
     expect(hasAttestation(detached)).toBe(true);
     expect(bytes.length).toBeGreaterThan(84);
     expect(ots.DetachedTimestampFile.deserialize(bytes).timestamp.allAttestations().size).toBe(1);
+    expect(otsAttestationState(bytes)).toBe('has-attestations');
   });
 });
 
@@ -120,7 +122,7 @@ describe('stampDetached when calendars fail', () => {
 // kunde lämna ut, beter sig vid verifiering. Testet beskriver bibliotekets
 // beteende och ska fångas upp om bundlen byts ut.
 describe('a proof without attestations (V6)', () => {
-  it('is 84 bytes and cannot be parsed by the bundled library', async () => {
+  it('is 84 bytes, cannot be parsed by the bundled library, and is recognised by otsAttestationState', async () => {
     const ots = loadOts(async () => {
       throw new TypeError('Failed to fetch');
     });
@@ -130,5 +132,7 @@ describe('a proof without attestations (V6)', () => {
     const bytes = detached.serializeToBytes();
     expect(bytes.length).toBe(84);
     expect(() => ots.DetachedTimestampFile.deserialize(bytes)).toThrow();
+    // Därför känner verifieringen igen dem innan biblioteket får dem.
+    expect(otsAttestationState(bytes)).toBe('no-attestations');
   });
 });

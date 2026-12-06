@@ -9,6 +9,7 @@ import {
   MAX_FILE_BYTES, MAX_OTS_BYTES, fileTooLargeMessage,
 } from './lib/util';
 import { getOts, opentimestampsProofName, detachedFromHashHex } from './lib/ots';
+import { otsAttestationState } from './lib/otsInspect';
 import { isAbortError, throwIfSignalAborted } from './lib/hashShared';
 import { buildProofZip } from './lib/proofPackage';
 import { getProofDebugState } from './lib/testHooks';
@@ -421,6 +422,19 @@ export function initVerify(opts: { onInputActivity: () => void }): VerifyPanel {
     byId('vr-hash').textContent = hashHex;
 
     const originalOtsBytes = new Uint8Array(otsBytes);
+
+    // Ett bevis utan attestering kan aldrig uppgraderas eller verifieras.
+    // Kontrollen görs före bibliotekets parser: den kraschar på sådana filer
+    // med ett felmeddelande som inte säger något om orsaken.
+    if (otsAttestationState(originalOtsBytes) === 'no-attestations') {
+      setResultState('failure');
+      vstatus.el.appendChild(makeVerdictBanner('failed', '✗', 'This proof contains no timestamp', [
+        'No OpenTimestamps calendar server accepted it when it was created, so it can never be verified.',
+        'This happens when a proof was created without a working connection. Create a new proof from the original file.',
+      ]));
+      return 'failed';
+    }
+
     let otsDetached: OtsDetachedTimestampFile;
     try {
       otsDetached = OTS.DetachedTimestampFile.deserialize(originalOtsBytes);
