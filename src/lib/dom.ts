@@ -83,14 +83,27 @@ export function wireDrop(
   inputEl.addEventListener('change', () => {
     onFile(inputEl.files?.[0] ?? null);
   });
+  let dragTarget: EventTarget | null = null;
   for (const ev of ['dragover', 'dragenter'] as const) {
-    dropEl.addEventListener(ev, e => { e.preventDefault(); dropEl.classList.add('over'); });
+    dropEl.addEventListener(ev, e => {
+      e.preventDefault();
+      dragTarget = e.target;
+      dropEl.classList.add('over');
+    });
   }
-  for (const ev of ['dragleave', 'drop'] as const) {
-    dropEl.addEventListener(ev, e => { e.preventDefault(); dropEl.classList.remove('over'); });
-  }
+  dropEl.addEventListener('dragleave', e => {
+    e.preventDefault();
+    if (e.relatedTarget instanceof Node && dropEl.contains(e.relatedTarget)) return;
+    // Utan relatedTarget kan det nya dragenter ha kommit före det gamla dragleave.
+    if (e.relatedTarget === null && dragTarget !== null && e.target !== dragTarget) return;
+    dragTarget = null;
+    dropEl.classList.remove('over');
+  });
   dropEl.addEventListener('drop', e => {
-    const f = (e as DragEvent).dataTransfer?.files[0];
+    e.preventDefault();
+    dragTarget = null;
+    dropEl.classList.remove('over');
+    const f = e.dataTransfer?.files[0];
     if (f) onFile(f);
   });
 }

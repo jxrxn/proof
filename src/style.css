@@ -454,6 +454,7 @@ button.secondary:disabled {
   transition: all 0.12s;
   font-size: 0.82rem;
   position: relative;
+  overflow: clip;
 }
 
 .drop::before {
@@ -496,17 +497,20 @@ button.secondary:disabled {
 #verify-input-card .drop.has-file::before {
   opacity: 0;
 }
-/* Animera ränderna så de glider jämnt i en sömlös loop.
-   För 135deg-mönstret gör en bakgrundsruta på period * √2 att mönstret kan
-   upprepas sömlöst, och vi flyttar bakgrunden exakt en period per varv. */
+/* Förläng randlagret en hel bakgrundsruta uppåt och åt vänster, så att det
+   täcker dropzonen under hela förflyttningen och behåller mönstrets fas. */
 #create-proof-card .drop.over::before,
 #stamp-input-card .drop.over::before,
 #verify-input-card .drop.over::before {
-  background-size: 33.94px 33.94px;   /* 24px * √2 */
+  --stripe-step: 16.97px; /* 24px / √2 per axel */
+  --stripe-tile: calc(2 * var(--stripe-step));
+  top: calc(-1 * var(--stripe-tile));
+  left: calc(-1 * var(--stripe-tile));
+  background-size: var(--stripe-tile) var(--stripe-tile);
   animation: dropStripeSlide24 1s linear infinite;
 }
 @keyframes dropStripeSlide24 {
-  to { background-position: 16.97px 16.97px; }   /* 24px / √2 = en period */
+  to { transform: translate(var(--stripe-step), var(--stripe-step)); }
 }
 @media (prefers-reduced-motion: reduce) {
   #create-proof-card .drop.over::before,
